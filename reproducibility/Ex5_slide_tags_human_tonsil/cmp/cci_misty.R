@@ -55,7 +55,8 @@ colnames(geometry) <- c('col', 'row')
 misty.intra <- create_initial_view(expr)
 misty.views <- misty.intra %>% add_paraview(geometry, l=200)
 
-run_misty(misty.views, paste0("G:/Projects/Steamboat_experiments/misty/misty_tonsil"))
+run_misty(misty.views, paste0("G:/Projects/Steamboat_experiments/misty/misty_tonsil"),
+          bypass.intra = TRUE, seed = 42, cached = FALSE)
 
 misty.results <- collect_results(paste0("G:/Projects/Steamboat_experiments/misty/misty_tonsil"))
 

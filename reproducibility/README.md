@@ -1,3 +1,17 @@
+## MISTy structural CCI benchmarks
+
+The HGSC and human tonsil comparisons use one-hot cell-type indicators as MISTy targets and a spatial paraview with `l=200`. These fits must use `bypass.intra = TRUE`: otherwise a target's cell identity can be recovered from the remaining intraview indicators, altering the meta-model weighting of paraview importances. The expression-based exploratory fit in the HGSC script is a different analysis and retains its original configuration.
+
+The corrected benchmark comprises all 27 untreated adnexal HGSC samples and the tonsil sample. It was rerun with R 4.4.3, `mistyR` 1.14.0 and `ranger` 0.18.0, seed 42, 10 folds, 100 trees, impurity importance, one thread per forest, and fitted-model caching disabled. Keep the original inputs, cell-type labels, feature order, coordinates, and paraview distance when comparing configurations. R factor ordering can vary across platforms, so the bypass setting alone does not guarantee bitwise-identical replay across operating systems.
+
+To refresh a local data bundle:
+
+1. Adjust the existing machine-specific input/output paths in the two `cmp/cci_misty.R` scripts. Run each complete one-hot benchmark into fresh raw-result directories with `bypass.intra = TRUE`, `seed = 42`, and `cached = FALSE`. Collect results from those corrected fits only. Before export, check that the intraview coefficient is zero and its P-value is one for every target.
+2. Replace all 27 HGSC exports in `data/Ex1_hgsc/cmp/misty/`, retaining the names `misty_cci_hgsc_<sample>.csv` and the existing CSV schema. `Ex1_hgsc/run.py` reads these paths unchanged. For tonsil, retain the export name `misty_cci_tonsil_200.csv`; the corresponding data-bundle location is `data/Ex5_slide_tags_human_tonsil/cmp/misty/`.
+3. Recompute downstream correlations and plots from the corrected exports, including Fig. S1f,g and Fig. S16d,e. Preserve the original evaluation definitions: HGSC uses the median of eligible per-sample correlations after pairwise positive-score filtering, while tonsil compares directed flattened matrices. HGSC eligibility can change with the corrected scores; report the eligible sample counts. Recompute the curated GCB partner ranks as well, even when their mean rank is unchanged.
+
+Updating these scripts does not replace previously downloaded data. The raw fits, CSV exports, and generated figures remain outside Git under the existing data/output exclusions. Any distributed data bundle must be updated separately; historical CSVs should not be described as corrected merely because the fitting code has changed. Fitting correction changes some MISTy agreement values and individual partner ranks; cross-method correlation measures agreement, not accuracy against ground truth.
+
 ## Catalog
 
 | Study (directory) | Figure | Description | Tutorial (if available) | Code |

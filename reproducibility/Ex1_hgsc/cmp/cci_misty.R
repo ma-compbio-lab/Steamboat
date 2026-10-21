@@ -102,7 +102,8 @@ for (sample in unique(full_obj$samples)){
   misty.intra <- create_initial_view(expr)
   misty.views <- misty.intra %>% add_paraview(geometry, l=200)
   
-  run_misty(misty.views, paste0("G:/Projects/Steamboat_experiments/misty/misty_hgsc_", sample))
+  run_misty(misty.views, paste0("G:/Projects/Steamboat_experiments/misty/misty_hgsc_", sample),
+            bypass.intra = TRUE, seed = 42, cached = FALSE)
 }
 
 # misty.results <- collect_results("G:/Projects/misty_hgsc_SMI_T10_F001/")
