@@ -1,12 +1,15 @@
+dir.create("output", recursive = TRUE, showWarnings = FALSE)
+dir.create("output/cmp/cellchat", recursive = TRUE, showWarnings = FALSE)
+
 library(Seurat)
 library(CellChat)
 library(Matrix)
 
 future::plan("multisession", workers = 8)
 
-expr<- read.csv("G:/data/slidetags/HumanTonsil_expression.csv.gz", row.names = 1)
-metadata <- read.csv("G:/data/slidetags/HumanTonsil_metadata.csv", row.names = 1)
-spatial <- read.csv("G:/data/slidetags/HumanTonsil_spatial.csv", row.names = 1)
+expr<- read.csv("../data/Ex5_slide_tags_human_tonsil/HumanTonsil_expression.csv.gz", row.names = 1)
+metadata <- read.csv("../data/Ex5_slide_tags_human_tonsil/HumanTonsil_metadata.csv", row.names = 1)
+spatial <- read.csv("../data/Ex5_slide_tags_human_tonsil/HumanTonsil_spatial.csv", row.names = 1)
 
 obj <- Seurat::CreateSeuratObject(expr, meta.data = metadata)
 
@@ -80,11 +83,11 @@ cellchat <- aggregateNet(cellchat)
 # netVisual_circle(cellchat@net$count, vertex.weight = rowSums(cellchat@net$count), weight.scale = T, label.edge= F, title.name = "Number of interactions")
 # netVisual_circle(cellchat@net$weight, vertex.weight = rowSums(cellchat@net$weight), weight.scale = T, label.edge= F, title.name = "Interaction weights/strength")
 
-# pdf(paste0("all_protein/", sample, ".pdf"), height=2.5, width=3)
+# pdf(paste0("output/cmp/cellchat/", sample, ".pdf"), height=2.5, width=3)
 # print(netVisual_heatmap(cellchat, measure = "count", color.heatmap = "Blues"))
 # print(netVisual_heatmap(cellchat, measure = "weight", color.heatmap = "Blues"))
 # dev.off()
 
-saveRDS(cellchat, paste0("./Steamboat_experiments/cellchat/all_protein/slidetags.rds"))
-write.csv(cellchat@net$weight, paste0("./Steamboat_experiments/cellchat/all_protein/slidetags.csv"))
+saveRDS(cellchat, paste0("output/cmp/cellchat/slidetags.rds"))
+write.csv(cellchat@net$weight, paste0("output/cmp/cellchat/slidetags.csv"))
 

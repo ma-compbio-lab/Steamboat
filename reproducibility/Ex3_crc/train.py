@@ -1,3 +1,6 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+
 # %% [markdown]
 # # Investigating Global Attention and Prognosis on Colorectal CODEX data
 # 
@@ -10,7 +13,7 @@
 # %%
 import os
 import sys
-sys.path.append("../../")
+sys.path.append("../..")
 device = "cuda"
 
 # %%

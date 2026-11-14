@@ -1,5 +1,10 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+Path('output/cellphonedb-res').mkdir(parents=True, exist_ok=True)
+Path('output/cmp/cellphonedb').mkdir(parents=True, exist_ok=True)
+
 # Ovarian cancer data analysis with CellPhoneDB
-# Reproduces results in ../../data/Ex1_hgsc/cmp/cellphonedb
+# Reproduces results in ../data/Ex1_hgsc/cmp/cellphonedb
 
 # %%
 import os
@@ -19,7 +24,7 @@ plt.rcParams['font.family'] = 'arial'
 
 pltkw = dict(bbox_inches='tight', transparent=True)
 
-os.makedirs('../output/cellphonedb-res', exist_ok=True)
+os.makedirs('output/cellphonedb-res', exist_ok=True)
 
 # %% [markdown]
 # ## Load data
@@ -27,15 +32,15 @@ os.makedirs('../output/cellphonedb-res', exist_ok=True)
 # %%
 regenerate = False
 
-h5ad_file = "../../data/Ex1_hgsc/ST_Discovery_so.h5ad"
+h5ad_file = "../data/Ex1_hgsc/ST_Discovery_so.h5ad"
 if (not os.path.exists(h5ad_file)) or regenerate:
     # Local expected paths:
-    # C:/Files/projects/Steamboat_cleanup/Steamboat/reproducibility/data/Ex1_hgsc/ST_Discovery_so_counts.mtx
-    # C:/Files/projects/Steamboat_cleanup/Steamboat/reproducibility/data/Ex1_hgsc/ST_Discovery_so_metadata.csv
-    # C:/Files/projects/Steamboat_cleanup/Steamboat/reproducibility/data/Ex1_hgsc/ST_Discovery_so_features.txt
-    adata = sc.read_mtx("../../data/Ex1_hgsc/ST_Discovery_so_counts.mtx").T
-    metadata = pd.read_csv("../../data/Ex1_hgsc/ST_Discovery_so_metadata.csv", index_col=0)
-    features = pd.read_csv("../../data/Ex1_hgsc/ST_Discovery_so_features.txt", index_col=0, header=None)
+    # ../data/Ex1_hgsc/ST_Discovery_so_counts.mtx
+    # ../data/Ex1_hgsc/ST_Discovery_so_metadata.csv
+    # ../data/Ex1_hgsc/ST_Discovery_so_features.txt
+    adata = sc.read_mtx("../data/Ex1_hgsc/ST_Discovery_so_counts.mtx").T
+    metadata = pd.read_csv("../data/Ex1_hgsc/ST_Discovery_so_metadata.csv", index_col=0)
+    features = pd.read_csv("../data/Ex1_hgsc/ST_Discovery_so_features.txt", index_col=0, header=None)
     features.index = features.index.str.strip() # remove trailing white space in gene names
     features.index.name = 'gene_symbol'
     adata.obs = metadata
@@ -47,19 +52,19 @@ else:
 
 ## Metadata and gene sets
 
-sample_metadata = pd.read_excel("../../data/Ex1_hgsc/sample_metadata.xlsx", index_col=0, sheet_name='Table 2b', skiprows=1)
+sample_metadata = pd.read_excel("../data/Ex1_hgsc/sample_metadata.xlsx", index_col=0, sheet_name='Table 2b', skiprows=1)
 sample_metadata = sample_metadata[sample_metadata['dataset'] == 'Discovery']
 
-celltype_signatures = pd.read_excel("../../data/Ex1_hgsc/sample_metadata.xlsx", sheet_name='Table 3a', skiprows=2)
-mtil_signautures = pd.read_excel("../../data/Ex1_hgsc/sample_metadata.xlsx", sheet_name='Table 6a', skiprows=2)
-desmoplasia_signautures = pd.read_excel("../../data/Ex1_hgsc/sample_metadata.xlsx", sheet_name='Table 5a', skiprows=2)
+celltype_signatures = pd.read_excel("../data/Ex1_hgsc/sample_metadata.xlsx", sheet_name='Table 3a', skiprows=2)
+mtil_signautures = pd.read_excel("../data/Ex1_hgsc/sample_metadata.xlsx", sheet_name='Table 6a', skiprows=2)
+desmoplasia_signautures = pd.read_excel("../data/Ex1_hgsc/sample_metadata.xlsx", sheet_name='Table 5a', skiprows=2)
 
 def purge_gene_sets(df, prefix=''):
     res = {}
     for i in df.columns:
         res[prefix + i] = df[i].dropna().tolist()
     return res
-celltype_signatures = pd.read_excel("../../data/Ex1_hgsc/sample_metadata.xlsx", index_col=0, sheet_name='Table 3b', skiprows=2).iloc[:, :-3]
+celltype_signatures = pd.read_excel("../data/Ex1_hgsc/sample_metadata.xlsx", index_col=0, sheet_name='Table 3b', skiprows=2).iloc[:, :-3]
 
 genesets = (purge_gene_sets(celltype_signatures, 'sig_') | 
             purge_gene_sets(mtil_signautures, 'mtil_') | 
@@ -116,7 +121,7 @@ for i_sample in tqdm(range(len(adatas))):
                                  'cell.types.nolc':[ i for i in adatas[i_sample].obs['cell.types.nolc']]
                                 })
     df_meta.set_index('Cell', inplace=True)
-    df_meta.to_csv('../output/cellphonedb-res/hgsc_meta.tsv', sep = '\t')
+    df_meta.to_csv('output/cellphonedb-res/hgsc_meta.tsv', sep = '\t')
     df_meta
 
     # deg_dfs = []
@@ -128,16 +133,16 @@ for i_sample in tqdm(range(len(adatas))):
     #     deg_dfs.append(deg_df)
 
     # deg_df = pd.concat(deg_dfs)
-    # deg_df[['cluster', 'names', 'scores']].to_csv('cellphonedb-res/hgsc_DEGs.tsv', index=False, sep='\t')
+    # deg_df[['cluster', 'names', 'scores']].to_csv('output/cmp/cellphonedb/hgsc_DEGs.tsv', index=False, sep='\t')
 
     cpdb_results = cpdb_analysis_method.call(
-        cpdb_file_path = '../../data/misc/cellphonedb/v5.0.0/cellphonedb.zip',           # mandatory: CellphoneDB database zip file.
-        meta_file_path = '../output/cellphonedb-res/hgsc_meta.tsv',           # mandatory: tsv file defining barcodes to cell label.
+        cpdb_file_path = '../data/misc/cellphonedb/v5.0.0/cellphonedb.zip',           # mandatory: CellphoneDB database zip file.
+        meta_file_path = 'output/cellphonedb-res/hgsc_meta.tsv',           # mandatory: tsv file defining barcodes to cell label.
         counts_file_path = adatas[i_sample],       # mandatory: normalized count matrix - a path to the counts file, or an in-memory AnnData object
         counts_data = 'hgnc_symbol',               # defines the gene annotation in counts matrix.
         microenvs_file_path = None, # optional (default: None): defines cells per microenvironment.
         score_interactions = True,                 # optional: whether to score interactions or not. 
-        output_path = '../output/cellphonedb-res/',                    # Path to save results    microenvs_file_path = None,
+        output_path = 'output/cellphonedb-res/',                    # Path to save results    microenvs_file_path = None,
         separator = '|',                           # Sets the string to employ to separate cells in the results dataframes "cellA|CellB".
         threads = 5,                               # number of threads to use in the analysis.
         threshold = 0.1,                           # defines the min % of cells expressing a gene for this to be employed in the analysis.
@@ -146,6 +151,6 @@ for i_sample in tqdm(range(len(adatas))):
         output_suffix = None                       # Replaces the timestamp in the output files by a user defined string in the  (default: None)
     )
 
-    with open(f'cellphonedb-res/hgsc_{i_sample}', 'wb') as f:
+    with open(f'output/cmp/cellphonedb/hgsc_{i_sample}', 'wb') as f:
         pkl.dump(cpdb_results, f)
     

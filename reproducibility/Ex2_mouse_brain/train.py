@@ -1,3 +1,6 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+
 # %% [markdown]
 # # Train on mouse brain data
 # 

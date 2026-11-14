@@ -1,3 +1,8 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+Path('output/domain_inputs').mkdir(parents=True, exist_ok=True)
+Path('output/saved_results').mkdir(parents=True, exist_ok=True)
+
 # %%
 import scanpy as sc
 # import squidpy as sq
@@ -20,7 +25,6 @@ import os
 
 # %%
 import sys
-sys.path.append("../SEDR")
 
 # %%
 import SEDR
@@ -39,7 +43,7 @@ device = 'cuda:0' if torch.cuda.is_available() else 'cpu'
 
 random_seed = 2023
 SEDR.fix_seed(random_seed)
-adata = sc.read_h5ad("../Banksy_py/data/hgsc_SMI_T10_F006.h5ad")
+adata = sc.read_h5ad("output/domain_inputs/hgsc_SMI_T10_F006.h5ad")
 name = f'hgsc_{adata.obs["samples"][0]}_sedr_spatial_domain'
 
 sc.pp.scale(adata)
@@ -58,4 +62,4 @@ adata.obsm['SEDR'] = sedr_feat
 n_clusters = 3
 SEDR.mclust_R(adata, n_clusters, use_rep='SEDR', key_added=name)
 
-adata.obs[[name]].to_csv(f"../Steamboat/revised/saved_results/{name}.csv")
+adata.obs[[name]].to_csv(f"output/saved_results/{name}.csv")

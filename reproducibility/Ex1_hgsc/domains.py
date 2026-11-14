@@ -1,3 +1,8 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+Path('output/domain_inputs').mkdir(parents=True, exist_ok=True)
+Path('output/figures').mkdir(parents=True, exist_ok=True)
+
 # %% [markdown]
 # # Ovarian cancer data analysis
 # Train steamboat model on HGSC data.
@@ -22,7 +27,7 @@ pltkw = dict(bbox_inches='tight', transparent=True)
 
 # %%
 import sys
-sys.path.append("..")
+sys.path.append("../..")
 import steamboat as sf
 import steamboat.tools
 import torch
@@ -51,7 +56,7 @@ if (not os.path.exists(h5ad_file)) or regenerate:
     adata.obs = metadata
     adata.var = features
     adata.obsm['spatial'] = adata.obs[['x', 'y']].to_numpy()
-    adata.write_h5ad("../data/Ex1_hgsc/h5ad/ST_Discovery_so.h5ad")
+    adata.write_h5ad("../data/Ex1_hgsc/ST_Discovery_so.h5ad")
 else:
     adata = sc.read_h5ad(h5ad_file)
 
@@ -122,8 +127,8 @@ for i in all_adata.obs['samples'].unique():
     adatas.append(temp)
     adatas[-1].obs['global'] = 0
 
-adatas[0].write_h5ad(f"output/Banksy_py/data/hgsc_{adatas[0].obs['samples'][0]}.h5ad")
-adatas[2].write_h5ad(f"output/Banksy_py/data/hgsc_{adatas[2].obs['samples'][0]}.h5ad")
+adatas[0].write_h5ad(f"output/domain_inputs/hgsc_{adatas[0].obs['samples'][0]}.h5ad")
+adatas[2].write_h5ad(f"output/domain_inputs/hgsc_{adatas[2].obs['samples'][0]}.h5ad")
 
 # normalize and log transformation
 adatas = sf.prep_adatas(adatas, norm=True, log1p=True, scale=False, renorm=False)
@@ -370,7 +375,7 @@ ax.set_title('STAGATE', size=10, pad=3)
 # )
 
 
-plt.savefig(f"./figures/hgsc_steamboat_spatial_domain_comparison.pdf", bbox_inches='tight', pad_inches=0.05, dpi=300)
+plt.savefig(f"output/figures/hgsc_steamboat_spatial_domain_comparison.pdf", bbox_inches='tight', pad_inches=0.05, dpi=300)
 
 # %%
 def proportion_test(N, n, M, m):

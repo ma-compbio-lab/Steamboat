@@ -1,3 +1,9 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+Path('output/cmp').mkdir(parents=True, exist_ok=True)
+Path('output/cmp/banksy').mkdir(parents=True, exist_ok=True)
+Path('output/domain_inputs').mkdir(parents=True, exist_ok=True)
+
 # %%
 import warnings
 warnings.filterwarnings("ignore") 
@@ -39,11 +45,10 @@ import gc
 # 2. Saving output images and '.csv' files in 'output_folder'
 
 # %%
-adata = sc.read_h5ad("data/hgsc_SMI_T10_F001.h5ad")
+adata = sc.read_h5ad("output/domain_inputs/hgsc_SMI_T10_F001.h5ad")
 
 # %%
-! mkdir hgsc_output
-
+Path('output/cmp/banksy').mkdir(parents=True, exist_ok=True)
 # %%
 adata.obs['dummy'] = 0
 adata.obs['dummy'] = adata.obs['dummy'].astype('category')
@@ -52,7 +57,7 @@ adata.obs['dummy'] = adata.obs['dummy'].astype('category')
 coord_keys = ('x', 'y', 'spatial')
 num_clusters = 3
 annotation_key = 'dummy'
-output_folder = 'hgsc_output/'
+output_folder = 'output/cmp/banksy/'
 
 # %% [markdown]
 # # Run BANKSY using defined parameters
@@ -101,7 +106,7 @@ variance_balance = False,
 )
 adata.obs['banksy'] = results_df['labels'][0].dense
 
-adata.obs[['banksy']].to_csv(f"./hgsc_output/{adata.obs['samples'][0]}.csv")
+adata.obs[['banksy']].to_csv(f"output/cmp/banksy/{adata.obs['samples'][0]}.csv")
 
 # %%
 adata.obs['banksy'].value_counts()

@@ -1,8 +1,10 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
 
 # %%
 import os
 import sys
-sys.path.append("../../")
+sys.path.append("../..")
 device = "cuda"
 
 cwd = os.getcwd()

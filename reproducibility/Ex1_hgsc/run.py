@@ -1,3 +1,6 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+
 import os
 import scanpy as sc
 import squidpy as sq
@@ -19,7 +22,7 @@ import pickle as pkl
 # this is likely because you are running from a different working directory. 
 # You can change the path below to the absolute root directory of the repository
 import sys
-sys.path.append("../..") 
+sys.path.append("../..")
 
 
 import steamboat as sf

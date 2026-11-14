@@ -1,3 +1,8 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+Path('output/domain_inputs').mkdir(parents=True, exist_ok=True)
+Path('output/saved_results').mkdir(parents=True, exist_ok=True)
+
 # %%
 from dance.transforms import Compose
 from dance.datasets.spatial import SpatialLIBDDataset
@@ -56,7 +61,7 @@ from dance.datasets.base import Data
 aris = []
 nmis = []
 t0 = time.time()
-adata = sc.read_h5ad("../../Banksy_py/data/hgsc_SMI_T10_F006.h5ad")
+adata = sc.read_h5ad("output/domain_inputs/hgsc_SMI_T10_F006.h5ad")
 adata.X = adata.X.todense()
 pixel_factor = 80 / ((adata.obsm['spatial'][:, 0].max() - adata.obsm['spatial'][:, 0].min()) * 
        (adata.obsm['spatial'][:, 1].max() - adata.obsm['spatial'][:, 1].min()) 
@@ -74,7 +79,7 @@ edge_list_array = np.vstack(np.nonzero(adj))
 model = Stagate(hidden_dims=[x.shape[1], 512, 32])
 pred = model.fit_predict((x, edge_list_array), 1000, num_cluster=3, random_state=0)
 adata.obs['stagate'] = pred
-adata.obs[['stagate']].to_csv(f"../../Steamboat/revised/saved_results/hgsc_{adata.obs['samples'][0]}_stagate_spatial_domain.csv")
+adata.obs[['stagate']].to_csv(f"output/saved_results/hgsc_{adata.obs['samples'][0]}_stagate_spatial_domain.csv")
 
 # ari = sklearn.metrics.adjusted_rand_score(adata.obs['parcellation_division'], adata.obs['stagate'])
 # nmi = sklearn.metrics.normalized_mutual_info_score(adata.obs['parcellation_division'], adata.obs['stagate'])

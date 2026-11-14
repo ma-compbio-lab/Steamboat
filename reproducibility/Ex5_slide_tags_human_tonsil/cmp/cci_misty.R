@@ -1,3 +1,6 @@
+dir.create("output", recursive = TRUE, showWarnings = FALSE)
+dir.create("output/cmp/misty", recursive = TRUE, showWarnings = FALSE)
+
 # MISTy
 library(mistyR)
 library(future)
@@ -16,10 +19,10 @@ library(Seurat)
 #library(CellChat)
 options(future.globals.maxSize = 8000 * 1024^2)
 
-expr<- read.csv("G:/data/slidetags/HumanTonsil_expression.csv.gz", row.names = 1)
-metadata <- read.csv("G:/data/slidetags/HumanTonsil_metadata.csv", row.names = 1)
-spatial <- read.csv("G:/data/slidetags/HumanTonsil_spatial.csv", row.names = 1)
-hvg <- read.csv("G:/data/slidetags/tonsil_hvgs.csv", row.names=1)
+expr<- read.csv("../data/Ex5_slide_tags_human_tonsil/HumanTonsil_expression.csv.gz", row.names = 1)
+metadata <- read.csv("../data/Ex5_slide_tags_human_tonsil/HumanTonsil_metadata.csv", row.names = 1)
+spatial <- read.csv("../data/Ex5_slide_tags_human_tonsil/HumanTonsil_spatial.csv", row.names = 1)
+hvg <- read.csv("../data/Ex5_slide_tags_human_tonsil/tonsil_hvgs.csv", row.names=1)
 
 
 obj <- Seurat::CreateSeuratObject(expr[rownames(hvg), ], meta.data = metadata)
@@ -55,10 +58,10 @@ colnames(geometry) <- c('col', 'row')
 misty.intra <- create_initial_view(expr)
 misty.views <- misty.intra %>% add_paraview(geometry, l=200)
 
-run_misty(misty.views, paste0("G:/Projects/Steamboat_experiments/misty/misty_tonsil"),
+run_misty(misty.views, paste0("output/cmp/misty/misty_tonsil"),
           bypass.intra = TRUE, seed = 42, cached = FALSE)
 
-misty.results <- collect_results(paste0("G:/Projects/Steamboat_experiments/misty/misty_tonsil"))
+misty.results <- collect_results(paste0("output/cmp/misty/misty_tonsil"))
 
 get_interaction_heatmap <- function (misty.results, view, cutoff = 1, trim = -Inf, 
                                      trim.measure = c("gain.R2", "multi.R2", "intra.R2", "gain.RMSE", "multi.RMSE", "intra.RMSE"), 
@@ -81,5 +84,5 @@ get_interaction_heatmap <- function (misty.results, view, cutoff = 1, trim = -In
 }
 
 plot.data <- misty.results %>% get_interaction_heatmap("para.200", clean = TRUE) 
-write.csv(plot.data, file = paste0("G:/Projects/Steamboat_experiments/misty/misty_cci_tonsil_200.csv"))
+write.csv(plot.data, file = paste0("output/cmp/misty/misty_cci_tonsil_200.csv"))
 

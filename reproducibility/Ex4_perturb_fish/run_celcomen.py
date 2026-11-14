@@ -1,3 +1,7 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+Path('output/cmp/celcomen/preprocessed').mkdir(parents=True, exist_ok=True)
+
 # %%
 # import relevant packages
 import matplotlib.pyplot as plt
@@ -38,7 +42,7 @@ sc.settings.set_figure_params(dpi=100)
 # 
 
 # %%
-perturbations = pd.read_csv("G:/Projects/Steamboat/experiments/perturbfish-surrogate/all_down_genes.csv", index_col=0)
+perturbations = pd.read_csv("../data/Ex4_perturb_fish/all_down_genes.csv", index_col=0)
 perturbations['surrogate'] = perturbations['0'].apply(eval)
 perturbations
 
@@ -46,7 +50,7 @@ perturbations
 # # Pre-processing
 
 # %%
-avis = sc.read_h5ad("G:/data/perturbfish/cleaned/tumors_qc_test_spatial.h5ad")
+avis = sc.read_h5ad("../data/Ex4_perturb_fish/tumors_qc_test_spatial.h5ad")
 avis
 
 # %%
@@ -95,7 +99,7 @@ edge_index = torch.from_numpy(np.array(np.where((distances < 120) & (distances !
 avis.obs["sangerID"] = "sample1"
 
 avis.write_h5ad(
-    'data/merfish/avis_preprocessed.h5',
+    'output/cmp/celcomen/preprocessed/avis_preprocessed.h5',
 )
 
 # %% [markdown]
@@ -103,7 +107,7 @@ avis.write_h5ad(
 
 
 # %%
-h5ad_path='data/merfish/avis_preprocessed.h5'
+h5ad_path='output/cmp/celcomen/preprocessed/avis_preprocessed.h5'
 n_neighbors=8
 loader = get_dataset_loaders(h5ad_path, "sangerID", n_neighbors, 120, 'cuda', True)
 

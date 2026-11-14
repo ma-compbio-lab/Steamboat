@@ -1,3 +1,7 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+Path('output/segmentation').mkdir(parents=True, exist_ok=True)
+
 # %%
 import scanpy as sc
 # import squidpy as sq
@@ -20,7 +24,6 @@ import os
 
 # %%
 import sys
-sys.path.append("../../SEDR/")
 
 # %%
 import SEDR
@@ -41,7 +44,7 @@ for i in tqdm(range(124, 129)):
     try:
         random_seed = 2023
         SEDR.fix_seed(random_seed)
-        adata = sc.read_h5ad(f"backup/mmbrain/adata_{i}.h5ad")
+        adata = sc.read_h5ad(f"tmp_adata/mmbrain_{i}.h5ad")
         sc.pp.scale(adata)
         adata_X = PCA(n_components=200, random_state=42).fit_transform(adata.X)
         adata.obsm['X_pca'] = adata_X
@@ -58,7 +61,7 @@ for i in tqdm(range(124, 129)):
         n_clusters = adata.obs['parcellation_division'].nunique()
         SEDR.mclust_R(adata, n_clusters, use_rep='SEDR', key_added=name)
     
-        adata.obs[[name]].to_csv(f"backup/mmbrain/{name}_{i}.csv")
+        adata.obs[[name]].to_csv(f"output/segmentation/{name}_{i}.csv")
         
         ari = sklearn.metrics.adjusted_rand_score(adata.obs['parcellation_division'], adata.obs[name])
         nmi = sklearn.metrics.normalized_mutual_info_score(adata.obs['parcellation_division'], adata.obs[name])
@@ -76,7 +79,7 @@ for i in tqdm(range(124, 129)):
     gc.collect()
     
 # df = pd.DataFrame({'ARI': aris, 'NMI': nmis})
-# df.to_csv(f"backup/mmbrain/{name}.csv")
+# df.to_csv(f"output/segmentation/{name}.csv")
 # df
 
 # %%
@@ -89,8 +92,8 @@ nmis = []
 name = 'sedr_spatial_domain'
 groundtruth_name = 'groundtruth_spatial_domain'
 for i in tqdm(range(129)):
-    x = pd.read_csv(f"backup/mmbrain/{groundtruth_name}_{i}.csv", index_col=0)
-    fname = f"backup/mmbrain/{name}_{i}.csv"
+    x = pd.read_csv(f"../data/Ex2_mouse_brain/segmentation/{groundtruth_name}_{i}.csv", index_col=0)
+    fname = f"output/segmentation/{name}_{i}.csv"
     if os.path.isfile(fname):
         y = pd.read_csv(fname, index_col=0)
         ari = sklearn.metrics.adjusted_rand_score(x['parcellation_division'], y[name])
@@ -103,7 +106,7 @@ for i in tqdm(range(129)):
     nmis.append(nmi)
 
 df = pd.DataFrame({'ARI': aris, 'NMI': nmis})
-df.to_csv(f"backup/mmbrain/{name}.csv")
+df.to_csv(f"output/segmentation/{name}.csv")
 df
 
 # %%

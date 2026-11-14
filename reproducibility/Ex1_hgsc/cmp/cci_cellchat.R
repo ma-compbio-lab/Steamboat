@@ -1,13 +1,16 @@
+dir.create("output", recursive = TRUE, showWarnings = FALSE)
+dir.create("output/cmp/cellchat", recursive = TRUE, showWarnings = FALSE)
+
 # Ovarian cancer data analysis with CellChat
-# Reproduces results in ../../data/Ex1_hgsc/cellchat/ folder
+# Reproduces results in ../data/Ex1_hgsc/cellchat/ folder
 
 library(Seurat)
 library(CellChat)
 
 future::plan("multisession", workers = 8)
 
-full_obj <- readRDS("../../data/Ex1_hgsc/ST_Discovery_so.rds")
-sample_meta <- readxl::read_excel("../../data/Ex1_hgsc/sample_metadata.xlsx", sheet = "Table 2b", skip = 1)
+full_obj <- readRDS("../data/Ex1_hgsc/ST_Discovery_so.rds")
+sample_meta <- readxl::read_excel("../data/Ex1_hgsc/sample_metadata.xlsx", sheet = "Table 2b", skip = 1)
 
 mask = (sample_meta['sites_binary'] == 'Adnexa') & (sample_meta['treatment'] == 'Untreated')
 samples_of_interest = sample_meta$profile[mask]
@@ -96,13 +99,13 @@ for (sample in unique(full_obj$samples)[10:length(unique(full_obj$samples))]){
     # netVisual_circle(cellchat@net$count, vertex.weight = rowSums(cellchat@net$count), weight.scale = T, label.edge= F, title.name = "Number of interactions")
     # netVisual_circle(cellchat@net$weight, vertex.weight = rowSums(cellchat@net$weight), weight.scale = T, label.edge= F, title.name = "Interaction weights/strength")
 
-    # pdf(paste0("all_protein/", sample, ".pdf"), height=2.5, width=3)
+    # pdf(paste0("output/cmp/cellchat/", sample, ".pdf"), height=2.5, width=3)
     # print(netVisual_heatmap(cellchat, measure = "count", color.heatmap = "Blues"))
     # print(netVisual_heatmap(cellchat, measure = "weight", color.heatmap = "Blues"))
     # dev.off()
     
-    saveRDS(cellchat, paste0("all_protein/", sample, ".rds"))
-    write.csv(cellchat@net$weight, paste0("all_protein/", sample, ".csv"))
+    saveRDS(cellchat, paste0("output/cmp/cellchat/", sample, ".rds"))
+    write.csv(cellchat@net$weight, paste0("output/cmp/cellchat/", sample, ".csv"))
     
     rm(obj)
     gc()

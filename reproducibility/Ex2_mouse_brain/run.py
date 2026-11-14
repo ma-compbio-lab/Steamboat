@@ -1,3 +1,6 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+
 # %% [markdown]
 # # Train on mouse brain data
 # 
@@ -5,19 +8,11 @@
 
 # %%
 import os
-if os.getcwd() != os.path.dirname(os.path.realpath(__file__)):
-    print("Please run this script from its own directory to avoid path issues.")
-    print("Current working directory:", os.getcwd())
-    exit(1)
-
 os.makedirs("output", exist_ok=True)
 os.makedirs("tmp_adata", exist_ok=True)
 
 
-# specify the path to the root directory of the repository if not installed as a package
-# if you seen ModuleNotFoundError: No module named 'steamboat',
-# this is likely because you are running from a different working directory. 
-# You can change the path below to the absolute root directory of the repository
+# Import Steamboat from the repository root.
 import sys
 sys.path.append("../..")
 

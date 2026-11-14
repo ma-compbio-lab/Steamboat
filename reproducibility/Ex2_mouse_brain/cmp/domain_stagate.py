@@ -1,3 +1,7 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+Path('output/segmentation').mkdir(parents=True, exist_ok=True)
+
 # %%
 from dance.transforms import Compose
 from dance.datasets.spatial import SpatialLIBDDataset
@@ -60,7 +64,7 @@ aris = []
 nmis = []
 t0 = time.time()
 for i in range(82, 129):
-    adata = sc.read_h5ad(f"../../SpaceFormer/experiments/backup/mmbrain/mmbrain_raw_{i}.h5ad")
+    adata = sc.read_h5ad(f"tmp_adata/mmbrain_{i}.h5ad")
     pixel_factor = 80 / ((adata.obsm['spatial'][:, 0].max() - adata.obsm['spatial'][:, 0].min()) * 
            (adata.obsm['spatial'][:, 1].max() - adata.obsm['spatial'][:, 1].min()) 
            / adata.shape[0]) ** .5
@@ -77,7 +81,7 @@ for i in range(82, 129):
     model = Stagate(hidden_dims=[x.shape[1], 512, 32])
     pred = model.fit_predict((x, edge_list_array), 1000, num_cluster=adata.obs['parcellation_division'].nunique(), random_state=0)
     adata.obs['stagate'] = pred
-    adata.obs[['stagate']].to_csv(f"../../SpaceFormer/experiments/backup/mmbrain/stagate_spatial_domain_{i}.csv")
+    adata.obs[['stagate']].to_csv(f"output/segmentation/stagate_spatial_domain_{i}.csv")
 
     ari = sklearn.metrics.adjusted_rand_score(adata.obs['parcellation_division'], adata.obs['stagate'])
     nmi = sklearn.metrics.normalized_mutual_info_score(adata.obs['parcellation_division'], adata.obs['stagate'])
@@ -95,8 +99,8 @@ tt = time.time() - t0
 aris = []
 nmis = []
 for i in tqdm(range(129)):
-    y = pd.read_csv(f"../../SpaceFormer/experiments/backup/mmbrain/stagate_spatial_domain_{i}.csv", index_col=0)
-    x = pd.read_csv(f"../../SpaceFormer/experiments/backup/mmbrain/groundtruth_spatial_domain_{i}.csv", index_col=0)
+    y = pd.read_csv(f"output/segmentation/stagate_spatial_domain_{i}.csv", index_col=0)
+    x = pd.read_csv(f"../data/Ex2_mouse_brain/segmentation/groundtruth_spatial_domain_{i}.csv", index_col=0)
     ari = sklearn.metrics.adjusted_rand_score(x['parcellation_division'], y['stagate'])
     nmi = sklearn.metrics.normalized_mutual_info_score(x['parcellation_division'], y['stagate'])
     aris.append(ari)
@@ -104,7 +108,7 @@ for i in tqdm(range(129)):
 
 # %%
 df = pd.DataFrame({'ARI': aris, 'NMI': nmis})
-df.to_csv("../../SpaceFormer/experiments/backup/mmbrain/stagate_spatial_domain.csv")
+df.to_csv("output/segmentation/stagate_spatial_domain.csv")
 
 df
 

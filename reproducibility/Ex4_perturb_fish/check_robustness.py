@@ -1,9 +1,12 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+Path('output/robustness-0').mkdir(parents=True, exist_ok=True)
+Path('output/robustness-1').mkdir(parents=True, exist_ok=True)
+Path('output/robustness-2').mkdir(parents=True, exist_ok=True)
+Path('output/robustness-5').mkdir(parents=True, exist_ok=True)
+
 # %%
 import os
-
-if os.getcwd() != os.path.dirname(__file__):
-    os.chdir(os.path.dirname(__file__))
-
 import scanpy as sc
 import squidpy as sq
 import pandas as pd
@@ -212,7 +215,7 @@ fig.savefig(f"output/robustness_summary.png", dpi=300, bbox_inches='tight', tran
 # UMAP of perturbations (perturbations do not cluster together)        #
 ########################################################################
 
-adata = sc.read_h5ad("../../../data/perturbfish/cleaned/tumors_moreqc0_test.h5ad")
+adata = sc.read_h5ad("../data/Ex4_perturb_fish/tumors_moreqc0_test.h5ad")
 
 test_vars = ['TRAM1', 'PELI1', 'MAP2K2', 'IRF7', 'CHUK', 'IRAK1', 'LBP', 'IRAK4', 'TAB2', 'MAP2K6', 'MYD88', 'Control']
 perturb_adata = adata[adata.obs['perturbation'].isin(test_vars)]

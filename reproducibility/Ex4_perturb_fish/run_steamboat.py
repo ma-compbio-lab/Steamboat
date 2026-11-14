@@ -1,3 +1,6 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+
 # %% [markdown]
 # # Evaluating Spatial Perturbation Prediction on Perturb-FISH Data
 # 
@@ -18,7 +21,7 @@ import numpy as np
 import torch
 
 import sys
-sys.path.append("../../")
+sys.path.append("../..")
 import steamboat as sf
 import steamboat.tools
 

@@ -1,3 +1,17 @@
+## Relative paths
+
+Run scripts and notebooks with the working directory set to their study folder, including files under `cmp/`. For example:
+
+```bash
+cd reproducibility/Ex2_mouse_brain
+python clustering.py
+python cmp/cluster_banksy.py
+```
+
+In R, use the same convention: from `Ex5_slide_tags_human_tonsil`, run `source("cmp/cci_misty.R")`. For notebooks under `cmp/`, set the kernel working directory to the study folder before running the cells.
+
+Inputs use `../data/`, models use `../data/saved_models/`, and generated results use study-local folders such as `output/` and `tmp_adata/`. These paths stay within the repository. Data files are assumed to be present even though they are not tracked. Install external libraries such as BANKSY, SEDR, DANCE/STAGATE, and Celcomen in the environment.
+
 ## MISTy structural CCI benchmarks
 
 The HGSC and human tonsil comparisons use one-hot cell-type indicators as MISTy targets and a spatial paraview with `l=200`. These fits must use `bypass.intra = TRUE`: otherwise a target's cell identity can be recovered from the remaining intraview indicators, altering the meta-model weighting of paraview importances. The expression-based exploratory fit in the HGSC script is a different analysis and retains its original configuration.
@@ -6,11 +20,27 @@ The corrected benchmark comprises all 27 untreated adnexal HGSC samples and the 
 
 To refresh a local data bundle:
 
-1. Adjust the existing machine-specific input/output paths in the two `cmp/cci_misty.R` scripts. Run each complete one-hot benchmark into fresh raw-result directories with `bypass.intra = TRUE`, `seed = 42`, and `cached = FALSE`. Collect results from those corrected fits only. Before export, check that the intraview coefficient is zero and its P-value is one for every target.
+1. Supply the original raw inputs under `data/Ex1_hgsc/` and `data/Ex5_slide_tags_human_tonsil/`, then run the corresponding `cmp/cci_misty.R` scripts. Corrected one-hot results go under each study's `output/cmp/misty/`; the exploratory HGSC expression fit uses a separate `output/cmp/misty/expression/` directory. Run each complete one-hot benchmark into fresh raw-result directories with `bypass.intra = TRUE`, `seed = 42`, and `cached = FALSE`. Collect results from those corrected fits only. Before export, check that the intraview coefficient is zero and its P-value is one for every target.
 2. Replace all 27 HGSC exports in `data/Ex1_hgsc/cmp/misty/`, retaining the names `misty_cci_hgsc_<sample>.csv` and the existing CSV schema. `Ex1_hgsc/run.py` reads these paths unchanged. For tonsil, retain the export name `misty_cci_tonsil_200.csv`; the corresponding data-bundle location is `data/Ex5_slide_tags_human_tonsil/cmp/misty/`.
 3. Recompute downstream correlations and plots from the corrected exports, including Fig. S1f,g and Fig. S16d,e. Preserve the original evaluation definitions: HGSC uses the median of eligible per-sample correlations after pairwise positive-score filtering, while tonsil compares directed flattened matrices. HGSC eligibility can change with the corrected scores; report the eligible sample counts. Recompute the curated GCB partner ranks as well, even when their mean rank is unchanged.
 
 Updating these scripts does not replace previously downloaded data. The raw fits, CSV exports, and generated figures remain outside Git under the existing data/output exclusions. Any distributed data bundle must be updated separately; historical CSVs should not be described as corrected merely because the fitting code has changed. Fitting correction changes some MISTy agreement values and individual partner ranks; cross-method correlation measures agreement, not accuracy against ground truth.
+
+## BANKSY benchmark correction (2026-11-14)
+
+BANKSY scores use adjusted Rand index (ARI) and **normalized** mutual information (NMI, arithmetic entropy normalization). Earlier exports used adjusted mutual information in the column labeled NMI. Mouse-brain cell-type clustering also used spatial-region ground truth; it now evaluates against `class`. Spatial-domain segmentation continues to evaluate against `parcellation_division`. Tonsil clustering evaluates against `cluster`.
+
+The correction rescores the original saved partitions. It preserves the BANKSY parameters and assignments; model fitting is unnecessary. The bundled mouse-brain tables retain 129 section rows, including the eight missing BANKSY sections (25, 35, 60, 67, 80, 99, 106, 114), leaving 121 scored sections. For tonsil, the same 5,778 cells and 14 clusters give ARI 0.3701891780407307 and corrected NMI **0.6311703694911073** (previous AMI field: 0.6289033633375989). Use the corrected NMI for the BANKSY bar in Fig. S16b.
+
+| Benchmark | Ground truth | Corrected cached score table | Original saved labels |
+|---|---|---|---|
+| Mouse-brain clustering, lambda 0.2 | Cell class | `data/Ex2_mouse_brain/clustering/banksy_cell_type.csv` | `data/cluster_assignments/banksy/banksy_cell_type_{section}.csv` |
+| Mouse-brain segmentation, lambda 0.8 | Spatial division | `data/Ex2_mouse_brain/segmentation/banksy_spatial_domain.csv` | `data/cluster_assignments/banksy/banksy_spatial_domain_{section}.csv` |
+| Tonsil clustering, lambda 0.2 | Cell type | `data/Ex5_slide_tags_human_tonsil/clustering/slide_tags_banksy_res_df.csv` | `data/Ex5_slide_tags_human_tonsil/clustering/banksy_cell_type.csv` |
+
+The existing BANKSY scripts and tonsil notebook score saved labels with `rerun=False`. Set `rerun=True` to fit again with the original parameters. Scores are written under each study's `output/` directory, with fresh partitions under `output/banksy_clustering/` or `output/banksy_segmentation/`. Saved labels are aligned to ground truth by cell ID. The mouse summaries retain blank rows for sections without an original partition.
+
+The corrected cached score tables above are used by the plotting scripts. Include these tables and the original saved labels when distributing the untracked data folder.
 
 ## Catalog
 

@@ -1,3 +1,6 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+
 import scanpy as sc
 import squidpy as sq
 import pandas as pd
@@ -28,7 +31,7 @@ if rerun:
 
     def func(i):
         name = 'pca_cell_type'
-        adata = sc.read_h5ad(f"tmp_adata/adata_{i}.h5ad")
+        adata = sc.read_h5ad(f"tmp_adata/mmbrain_{i}.h5ad")
         # sc.pp.scale(adata)
         sc.pp.pca(adata, n_comps=50)
         sc.pp.neighbors(adata)
@@ -58,7 +61,7 @@ if rerun:
     nmis = []
     name = 'nmf_cell_type'
     for i, adata in enumerate(tqdm(range(129), total=129)):
-        adata = sc.read_h5ad(f"output/adata_{i}.h5ad")
+        adata = sc.read_h5ad(f"tmp_adata/mmbrain_{i}.h5ad")
         model = sklearn.decomposition.NMF(50, max_iter=500)
         adata.obsm['X_nmf'] = model.fit_transform(adata.X)
         sc.pp.neighbors(adata, use_rep='X_nmf')
@@ -85,7 +88,7 @@ if rerun:
     aris = []
     nmis = []
     for i in tqdm(range(129), total=129):
-        adata = sc.read_h5ad(f"output/adata_{i}.h5ad")
+        adata = sc.read_h5ad(f"tmp_adata/mmbrain_{i}.h5ad")
         adata.obsm['emb'] = adata.obsm['attn']
         adata.obsm['emb'] /= adata.obsm['emb'].std(axis=0, keepdims=True)
         sc.pp.neighbors(adata, use_rep='emb', key_added='sf', metric='euclidean')
@@ -108,7 +111,8 @@ if rerun:
     df = pd.DataFrame({'ARI': aris, 'NMI': nmis})
     df.to_csv("output/steamboat_cell_type.csv")
 
-# For banksy, see reproducibility/Ex2_mouse_brain/run_banksy_clustering.py
+# For BANKSY fresh fits, use cmp/cluster_banksy.py with rerun=True (writes output/banksy_cell_type.csv).
+# Rescore the bundled original partitions with cmp/cluster_banksy.py.
 
 
 # Summarize (Figure 4g, S2bc)

@@ -1,3 +1,6 @@
+from pathlib import Path
+Path('output').mkdir(parents=True, exist_ok=True)
+
 # %%
 import scanpy as sc
 import squidpy as sq
@@ -23,7 +26,7 @@ matplotlib.rc('pdf', fonttype=42)
 
 # %%
 for i in tqdm(range(129)):
-    adata = sc.read_h5ad(f"tmp_adata/adata_{i}.h5ad")
+    adata = sc.read_h5ad(f"tmp_adata/mmbrain_{i}.h5ad")
     adata.obsm['emb'] = adata.obsm['attn']
     adata.obsm['emb'] /= adata.obsm['emb'].std(axis=0, keepdims=True)
     sc.pp.neighbors(adata, use_rep='emb', key_added='sf', metric='euclidean')

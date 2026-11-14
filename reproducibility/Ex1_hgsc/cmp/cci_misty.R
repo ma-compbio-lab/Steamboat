@@ -1,3 +1,8 @@
+dir.create("output", recursive = TRUE, showWarnings = FALSE)
+dir.create("output/cmp/misty", recursive = TRUE, showWarnings = FALSE)
+dir.create("output/cmp/misty/expression", recursive = TRUE, showWarnings = FALSE)
+dir.create("output/cmp/misty/misty_hgsc_SMI_T10_F001", recursive = TRUE, showWarnings = FALSE)
+
 # MISTy
 library(mistyR)
 library(future)
@@ -23,8 +28,8 @@ nolc <- function(x){
   }
 }
 
-full_obj <- readRDS("G:/data/HGSC/SeuratObj/ST_Discovery_so.rds")
-sample_meta <- readxl::read_excel("G:/data/HGSC/sample_metadata.xlsx", sheet = "Table 2b", skip = 1, )
+full_obj <- readRDS("../data/Ex1_hgsc/ST_Discovery_so.rds")
+sample_meta <- readxl::read_excel("../data/Ex1_hgsc/sample_metadata.xlsx", sheet = "Table 2b", skip = 1, )
 
 mask = (sample_meta['sites_binary'] == 'Adnexa') & (sample_meta['treatment'] == 'Untreated')
 samples_of_interest = sample_meta$profile[mask]
@@ -65,7 +70,7 @@ colnames(geometry) <- c('col', 'row')
 misty.intra <- create_initial_view(expr)
 misty.views <- misty.intra %>% add_paraview(geometry, l=200)
 
-run_misty(misty.views, paste0("misty_hgsc_", sample))
+run_misty(misty.views, paste0("output/cmp/misty/expression/misty_hgsc_", sample))
 
 
 for (sample in unique(full_obj$samples)){
@@ -102,15 +107,15 @@ for (sample in unique(full_obj$samples)){
   misty.intra <- create_initial_view(expr)
   misty.views <- misty.intra %>% add_paraview(geometry, l=200)
   
-  run_misty(misty.views, paste0("G:/Projects/Steamboat_experiments/misty/misty_hgsc_", sample),
+  run_misty(misty.views, paste0("output/cmp/misty/misty_hgsc_", sample),
             bypass.intra = TRUE, seed = 42, cached = FALSE)
 }
 
-# misty.results <- collect_results("G:/Projects/misty_hgsc_SMI_T10_F001/")
+# misty.results <- collect_results("output/cmp/misty/misty_hgsc_SMI_T10_F001/")
 # saveRDS(misty.results, "misty.RDS")
 
 for (sample in unique(full_obj$samples)){
-  misty.results <- collect_results(paste0("G:/Projects/Steamboat_experiments/misty/misty_hgsc_", sample))
+  misty.results <- collect_results(paste0("output/cmp/misty/misty_hgsc_", sample))
   
   get_interaction_heatmap <- function (misty.results, view, cutoff = 1, trim = -Inf, 
                                        trim.measure = c("gain.R2", "multi.R2", "intra.R2", "gain.RMSE", "multi.RMSE", "intra.RMSE"), 
@@ -133,5 +138,5 @@ for (sample in unique(full_obj$samples)){
   }
   
   plot.data <- misty.results %>% get_interaction_heatmap("para.200", clean = TRUE) 
-  write.csv(plot.data, file = paste0("G:/Projects/Steamboat_experiments/misty/misty_cci_hgsc_", sample, ".csv"))
+  write.csv(plot.data, file = paste0("output/cmp/misty/misty_cci_hgsc_", sample, ".csv"))
 }
