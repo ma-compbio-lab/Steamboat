@@ -21,6 +21,7 @@ classifiers = [
 dependencies = [
     "scanpy",
     "squidpy",
+    "umap-learn<0.6; python_version == '3.11'",
     "scipy",
     "torch",
     "networkx",
