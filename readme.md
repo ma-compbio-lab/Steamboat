@@ -73,7 +73,7 @@ pip install steamboat-bio
 
 If you are interested in modifying the package, or just don't feel like installing it, Steamboat can be imported directly after adding its directory to the path.
 ```bash
-git clone https://github.com/ma-compbio/Steamboat
+git clone https://github.com/ma-compbio-lab/Steamboat
 ```
 ```python
 import sys
