@@ -1,6 +1,13 @@
 Tutorials
 =======================================
 
+To run a tutorial, use the matching notebook in the repository's
+`examples directory <https://github.com/ma-compbio/Steamboat/tree/main/examples>`_
+and start Jupyter from that directory after installing Steamboat.
+Data and trained models are available in
+`Google Drive <https://drive.google.com/drive/folders/1PbLOhYRXp1TKVfPNPWiO4-F3ucsc4u8T?usp=sharing>`_.
+Adjust the data paths in each notebook to match your downloads.
+
 .. toctree::
    :maxdepth: 2
    :caption: Contents:

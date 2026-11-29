@@ -14,7 +14,7 @@ Steamboat is an interpretable machine learning framework leveraging a self-super
 
 These pieces of information are used to generate cell embedding, cell network, and reconstructed gene expression.
 
-In the following sections, you Please refer to respective sections for installation, tutorials, and Steamboat API.
+See the following sections for installation instructions, tutorials, and the Steamboat API.
 
 Source code for Steamboat is available as a `GitHub repository <https://github.com/ma-compbio/Steamboat>`_.
 

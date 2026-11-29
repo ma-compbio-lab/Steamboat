@@ -297,9 +297,10 @@ class Steamboat(nn.Module):
         """Masking the dataset
 
         :param x: input data
-        :param mask_rate: masking rate
-        :param masking_method: full matrix or feature-wise masking
-        :return: masked data
+        :param xs: list of regional feature tensors
+        :param entry_masking_rate: rate of masking individual entries in x
+        :param feature_masking_rate: rate of masking a feature across x and xs
+        :return: masked x and a list of masked regional feature tensors
         """
         out_x = x.clone()
         out_xs = []
@@ -332,17 +333,16 @@ class Steamboat(nn.Module):
             loss_fun=None,
             max_epoch: int = 100, stop_eps: float = 1e-4, stop_tol: int = 10, 
             log_dir: str = 'log/', report_per: int = 10):
-        """Create a PyTorch Dataset from a list of adata
+        """Fit the Steamboat model to a dataset.
 
         :param dataset: Dataset to be trained on
-        :param entry_masking_rate: Rate of masking a random entries, default 0.0
-        :param feature_masking_rate: Rate of masking a full feature (can overlap with entry masking), default 0.0
-        :param device: Device to be used ("cpu" or "cuda")
-        :param local_entropy_penalty: entropy penalty to make the local attention more diverse
+        :param entry_masking_rate: Rate of masking random entries, default 0.1
+        :param feature_masking_rate: Rate of masking a full feature (can overlap with entry masking), default 0.1
+        :param device: Device to be used ("cpu" or "cuda"), defaults to "cuda"
         :param opt: Optimizer for fitting
         :param opt_args: Arguments for optimizer (e.g., {'lr': 0.01})
-        :param loss_fun: Loss function: Default is MSE (`nn.MSELoss`). 
-        You may use MAE `nn.L1Loss`, Huber 'nn.HuberLoss`, SmoothL1 `nn.SmoothL1Loss`, or a customized loss function.
+        :param loss_fun: Loss function: Default is MSE (`nn.MSELoss`).
+            You may use MAE `nn.L1Loss`, Huber `nn.HuberLoss`, SmoothL1 `nn.SmoothL1Loss`, or a customized loss function.
         :param max_epoch: maximum number of epochs
         :param stop_eps: Stopping criterion: minimum change (see also `stop_tol`)
         :param stop_tol: Stopping criterion: number of epochs that don't meet `stop_eps` before stopping
@@ -456,8 +456,6 @@ class Steamboat(nn.Module):
     def get_ego_transform(self) -> np.array:
         """Get gene attention matrix
         
-        :param separate_q_k: If True, return Q and K. Otherwise, return Q.T @ K.
-
         :return: Gene attention vectors
         """
         # qk = self.spatial_gather.qk_ego.weight.detach().cpu().numpy()
@@ -468,8 +466,6 @@ class Steamboat(nn.Module):
     def get_local_transform(self) -> np.array:
         """Get gene attention matrix
         
-        :param separate_q_k: If True, return Q and K. Otherwise, return Q.T @ K.
-
         :return: Gene attention vectors
         """
         q = self.spatial_gather.q_local.weight.detach().cpu().numpy()
@@ -480,8 +476,6 @@ class Steamboat(nn.Module):
     def get_global_transform(self) -> np.array:
         """Get gene attention matrix
         
-        :param separate_q_k: If True, return Q and K. Otherwise, return Q.T @ K.
-
         :return: Gene attention matrix
         """
         q = self.spatial_gather.q_global.weight.detach().cpu().numpy()

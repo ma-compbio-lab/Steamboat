@@ -19,17 +19,17 @@ The experiments were done on a desktop computer with an RTX 3080 GPU (10GB VRAM)
 A GPU can significantly reduce the time needed to train the models (more than 5x on the most demanding examples).
 
 ### Operating system
-Steamboat is python-based and run on all mainsteam operating systems. It has been tested on Windows 10 and Springdale Linux.
+Steamboat is Python-based and runs on all mainstream operating systems. It has been tested on Windows 10 and Springdale Linux.
 
 ### Software dependencies
 
 <details>
 
-<summary>Lastest tested working dependency combination</summary>
+<summary>Latest tested working dependency combination</summary>
 
 | Package      | Tested in 06/2025    | Tested in 12/2025    |
 |--------------|----------------------|----------------------|
-| Python       | 3.11.5               | 3.19.9               |
+| Python       | 3.11.5               | 3.13.9               |
 | Torch        | 2.1.2 (w/ cuda 12.1) | 2.9.1 (w/ cuda 13.0) |
 | Scanpy       | 1.9.6                | 1.11.5               |
 | Squidpy      | 1.5.0                | 1.6.6                |
@@ -86,24 +86,30 @@ You may need to install the dependencies listed in `requirements.txt` manually.
 
 ## Basic workflow
 ```python
+import torch
 import steamboat as sf # "sf" = "Steamboat Factorization"
 import steamboat.tools
 ```
 
 ### Data preparation and training
 
-First, make a list (`adatas`) of one or more `AnnData` objects, and preprocess them.
+First, make a list (`adatas`) of one or more `AnnData` objects with matching genes in the same order and spatial coordinates in `obsm['spatial']`, and preprocess them.
+This example uses all genes and treats each sample as one global region.
 ```python
-adatas = sf.prep_adatas(adatas, log_norm=True)
-dataset = sf.make_dataset(adatas)
+adatas = sf.prep_adatas(adatas, norm=True, log1p=True)
+for adata in adatas:
+    adata.obs['global'] = 0
+dataset = sf.make_dataset(adatas, mask_var=False, regional_obs=['global'])
+short_features = adatas[0].var_names.tolist()
 ```
 
 Create a `Steamboat` model and fit it to the data. 
 Refer to the tutorial about selecting the optimal `n_heads`.
 ```python
 model = sf.Steamboat(short_features, n_heads=10, n_scales=3)
-model = model.to("cuda") # if GPU acceleration is supported.
-model.fit(dataset)
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model = model.to(device)
+model.fit(dataset, device=device)
 ```
 
 After training, you can check the trained metagenes.
@@ -115,6 +121,8 @@ sf.tools.plot_all_transforms(model, top=1)
 
 For clustering and segmentation, run the following lines. Change the resolution to your liking.
 ```python
+sf.tools.calc_obs(adatas, dataset, model, device=device)
+adata = adatas[0] # Select the sample to analyze.
 sf.tools.neighbors(adata)
 sf.tools.leiden(adata, resolution=0.1)
 sf.tools.segment(adata, resolution=0.5)

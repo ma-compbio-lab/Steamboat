@@ -47,7 +47,10 @@ def prep_adatas(adatas: list[sc.AnnData], n_neighs: int = 8, norm=True, log1p=Tr
 
     :param adatas: A list of `SCANPY AnnData`
     :param n_neighs: number of neighbors for kNN spatial graph, defaults to 8
-    :param log_norm: Whether or not to normalize and log-transform the data, defaults to True
+    :param norm: Normalize total counts per cell, defaults to True
+    :param log1p: Log-transform the data, defaults to True
+    :param scale: Scale features and clip values at 10, defaults to False
+    :param renorm: Renormalize each cell to a total of 100 after scaling, defaults to False
     :return: A list of preprocessed `SCANPY AnnData`
     """
     with warnings.catch_warnings(action="ignore"):
@@ -68,11 +71,15 @@ def prep_adatas(adatas: list[sc.AnnData], n_neighs: int = 8, norm=True, log1p=Tr
 
 def make_dataset(adatas: list[sc.AnnData], sparse_graph=True, mask_var: str = None, obsm_key = None,
                  regional_obs: str | list[str] = None) -> SteamboatDataset:
-    """Create a PyTorch Dataset from a list of adata
-    The input data should be a list of AnnData that contains 1. raw counts or normalized counts
+    """Create a PyTorch Dataset from a list of AnnData objects.
+
+    The input data should contain raw counts or normalized counts and a spatial graph.
+
     :param adatas: A list of `SCANPY AnnData`
     :param sparse_graph: Use adjacency list. 
-    :param mask_var: Column in `var` to select variables. Default: `obs.highly_variable` if available, otherwise no filtering. Specify `False` to use all genes.
+    :param mask_var: Column in `var` to select variables. Default: `var.highly_variable` if available, otherwise no filtering. Specify `False` to use all genes.
+    :param obsm_key: Key in `obsm` containing input features; use `X` when None
+    :param regional_obs: Column name or list of column names in `obs` defining regions. Each column adds one attention scale; None uses only ego and local attention.
     :return: A `torch.Dataset` including all data.
     """
     # Sanity checks
